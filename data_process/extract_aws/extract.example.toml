@@ -1,0 +1,21 @@
+# Example config for extract_aws.py.
+#
+# Run:
+#   uv run python data_process/extract_aws/extract_aws.py data_process/extract_aws/extract.example.toml
+#
+# Each [[extract]] block writes one CSV slice. Relative `file` paths are
+# resolved first against the current working directory (e.g. the repo root),
+# then against this TOML's parent directory.
+
+# [[extract]]
+# file      = "data/promice_l3/ZAC_U_hour.csv"
+# variables = ["t_u", "rh_u", "dsr"]
+# start     = "2017-03-01 10:00:00"
+# end       = "2020-08-14 23:00:00"
+# output = "ZAC_U_2017-2020.csv"   # optional; default name uses the timestamps
+
+[[extract]]
+file      = "data/promice_l2/KAN_B_hour.csv"
+variables = ["t_u", "dlr", "p_u"]
+start     = "2020-09-17 05:00:00"
+end       = "2024-08-22 13:00:00"

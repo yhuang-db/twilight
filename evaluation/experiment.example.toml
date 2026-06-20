@@ -1,0 +1,22 @@
+# Minimal single-method example for the run_experiment entry point.
+# Uses the LYN_L dataset; copypaste is instant (no training), so it validates
+# the load -> impute -> score -> plot path cheaply. For the full multi-method
+# comparison see experiment.lyn_l_tprh.toml (run via run_all).
+# Run: uv run python -m evaluation.run_experiment evaluation/experiment.example.toml
+
+method = "copypaste"
+
+[data]
+gappy = "data_process/inject_gaps/lyn_l_tprh_gappy.csv"
+era5 = "data_process/align_era5/lyn_l_tprh_era5.csv"
+truth = "data_process/align_era5/lyn_l_tprh_aws.csv"
+output_dir = "evaluation/output/example"
+
+[problem]
+aws_variables = ["t_u", "p_u", "rh_u"]   # order defines variable indices
+era5_variables = ["t2m", "sp", "rh"]
+
+[problem.twin]                            # ERA5 variable -> AWS variable
+t2m = "t_u"
+sp = "p_u"
+rh = "rh_u"

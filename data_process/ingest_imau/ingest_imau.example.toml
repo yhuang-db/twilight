@@ -1,0 +1,35 @@
+# Example config for ingest_imau.py.
+#
+# Normalizes raw IMAU PANGAEA `.tab` files into PROMICE-shaped per-station CSVs
+# (`<id>_hour.csv`, a `time` column + PROMICE variable names, on a continuous
+# native-step grid with NaN-filled gaps) plus a PROMICE-compatible
+# `AWS_stations_metadata.csv`, so every downstream data_process stage works on
+# IMAU unchanged.
+#
+# Run:
+#   uv run python data_process/ingest_imau/ingest_imau.py \
+#     data_process/ingest_imau/ingest_imau.example.toml
+#
+# Relative `files` / `output_dir` paths resolve against the current working
+# directory first (e.g. the repo root), then this TOML's parent directory.
+
+output_dir = "data/imau_l2"               # where <id>_hour.csv are written
+metadata   = "AWS_stations_metadata.csv"  # written into output_dir (optional)
+step       = "30min"                      # output grid; omit to infer per station
+
+[variables]                  # PROMICE column name = source base-token in the .tab
+t_u    = "TTT"               # the text before " [" in the header, e.g. "TTT [°C]";
+rh_u   = "RH"                # the FIRST matching source column is used, so a base
+p_u    = "PPPP"             # measurement wins over its "(corrected ...)" variant.
+wspd_u = "ff"
+wdir_u = "dd"
+dsr    = "SWD"
+usr    = "SWU"
+dlr    = "LWD"
+ulr    = "LWU"
+
+[[station]]
+id    = "S5"                 # -> S5_hour.csv  (yearly files concatenated in time)
+files = ["data/IMAU/Smeets-etal_2022/datasets/K-transect_AWS5_*.tab"]
+# step  = "1h"               # optional per-station grid (overrides global `step`)
+# lat / lon / alt = ...      # optional; else parsed from the .tab header

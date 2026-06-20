@@ -1,0 +1,37 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# macOS files
+.DS_Store
+
+# Virtual environments
+.venv
+
+# Data files
+*.grib
+*.grib2
+*.grib.*.idx
+*.idx
+*.html
+
+# Data directories
+data/era5/
+data/promice_l2/
+data/promice_l3/
+data/IMAU/
+
+# Abandoned KAN_B scratch (regenerable; not part of the LYN_L experiment)
+data/KAN_B_hour.csv
+data_process/align_era5/KAN_B_hour__*.csv
+data_process/extract_aws/KAN_B_hour__*.csv
+
+# Regenerable segment-finder ranking outputs
+data_process/find_longest_segments/*_top*.csv
+
+# Experiment outputs
+evaluation/output/

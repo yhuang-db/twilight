@@ -1,0 +1,112 @@
+# Example config for find_longest_segments.py.
+#
+# Run:
+#   uv run python data_process/find_longest_segments/find_longest_segments.py data_process/find_longest_segments/segments.example.toml
+
+directories = [
+    "data/promice_l2",
+    "data/promice_l3",
+]
+
+top_k       = 5
+glob        = "*.csv"
+time_column = "time"
+
+# Optional: pin the expected sampling step. If omitted, the script infers it
+# per file as the most common positive diff in the time column.
+step = "1h"
+
+# Where to write one "<combo>_top<k>.csv" per combo below.
+# Defaults to this TOML's parent directory.
+# output_dir = "data_process/find_longest_segments"
+
+# Alias groups (optional): a logical name -> candidate columns. When a combo
+# uses an alias, the slot is filled by exactly ONE candidate, held fixed across
+# the whole segment (candidates are never spliced together within a segment).
+[groups]
+t    = ["t_u", "t_l", "t_i", "t_surf"]
+p    = ["p_u", "p_l", "p_i"]
+rh   = ["rh_u", "rh_l", "rh_i"]
+wspd = ["wspd_u", "wspd_l", "wspd_i"]
+wdir = ["wdir_u", "wdir_l", "wdir_i"]
+wspd_x = ["wspd_x_u", "wspd_x_l", "wspd_x_i"]
+wspd_y = ["wspd_y_u", "wspd_y_l", "wspd_y_i"]
+dlhf = ["dlhf_u", "dlhf_l", "dlhf_i"]
+dshf = ["dshf_u", "dshf_l", "dshf_i"]
+
+# One or more combos. Each block's `variables` lists tokens that must all be
+# non-missing; a token is either a raw column or an alias defined above.
+# `name` is optional (defaults to the tokens joined by "_") and names the
+# output CSV.
+
+# [[combos]]
+# variables = ["t_u", "ulr"]
+
+# [[combos]]
+# name = "tprh"
+# variables = ["t", "p", "rh"]
+
+# [[combos]]
+# name      = "tpwind"
+# variables = ["t", "p", "wspd", "wdir"]
+
+# [[combos]]
+# name      = "tpwindxy"
+# variables = ["t", "p", "wspd", "wdir", "wspd_x", "wspd_y"]
+
+# [[combos]]
+# name = "talbedo"
+# variables = ["t", "dsr", "usr", "dlr", "ulr", "albedo"]
+
+# [[combos]]
+# name = "tradiation"
+# variables = ["t", "rh", "wspd", "dsr", "usr", "dlr", "ulr", "dlhf", "dshf"]
+
+# [[combos]]
+# name = "tlr"
+# variables = ["t", "dlr", "ulr"]
+
+# [[combos]]
+# name = "tsr"
+# variables = ["t", "dsr", "usr", "albedo"]
+
+# [[combos]]
+# name = "tur"
+# variables = ["t", "usr", "ulr"]
+
+# [[combos]]
+# name = "tdr"
+# variables = ["t", "dlr", "usr"]
+
+# [[combos]]
+# name = "thf"
+# variables = ["t", "dlhf", "dshf"]
+
+# [[combos]]
+# variables = ["t", "dlr", "ulr", "dsr", "usr"]
+
+# [[combos]]
+# name = "albedo"
+# variables = ["dsr", "usr", "albedo"]
+
+# [[combos]]
+# name = "seb"
+# variables = ["dsr", "usr", "dlr", "ulr", "dlhf", "dshf"]
+
+# --- "minimum" combos -------------------------------------------------------
+# `minimum = k` searches every subset of k-or-more of the listed variables;
+# add `exact = true` to search only size-k subsets. Each subset is alias-
+# expanded and held fixed across a segment; the winning subset is recorded in
+# the resolved_variables column. Output defaults to "<vars>_min<k>_top<k>.csv"
+# (or "<vars>_eq<k>_..." when exact) unless `name` is set.
+#
+# NOTE: the number of combinations grows combinatorially (subsets x alias
+# choices) and a progress bar reports it. Non-exact searches over many
+# variables can be infeasible -- the 14-variable `any3` below is ~10.5M
+# combinations. Prefer `exact = true` (size-k only) or fewer variables.
+
+[[combos]]
+name      = "any3"
+variables = ["t", "p", "rh", "wspd", "wdir", "wspd_x", "wspd_y", "dsr", "usr", "dlr", "ulr", "dlhf", "dshf", "albedo"]
+minimum   = 3
+exact   = true   # <-- strongly recommended for a variable list this long

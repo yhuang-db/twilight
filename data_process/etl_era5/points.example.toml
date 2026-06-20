@@ -1,0 +1,31 @@
+# Example config for etl_era5_point.py.
+#
+# Run:
+#   uv run python data_process/etl_era5/etl_era5_point.py data_process/etl_era5/points.example.toml
+#
+# For each (station, ERA5 variable) the script samples the nearest ERA5 grid
+# cell to the station, applies the unit conversion, and writes
+# <output_dir>/<var>_<station>.parquet (columns: time, <var>) spanning the
+# station's AWS data range intersected with ERA5 coverage.
+
+promice_dir = "data/promice_l2"
+kind        = "station"          # "station" (l2) | "site" (l3)
+era5_dir    = "data/era5"
+
+# Optional: ERA5 variables (file-prefix identifiers). Omit for ALL on disk
+# (t2m, d2m, sp, skt, ssrd, strd, ssr, str, u10, v10, slhf, sshf).
+# era5_variables = ["t2m", "sp", "ssrd", "strd"]
+
+# Optional: stations to process. Omit for ALL "*_hour.csv" in promice_dir.
+stations = ["KAN_B"]
+
+# Inclusive hard cap on the output end timestamp. ERA5 files end at slightly
+# different times per variable (e.g. d2m to 2026-05-03 18:00 but slhf only to
+# 06:00); this caps them all to a common cutoff. Only ever truncates -- never
+# extends past a variable's own ERA5 coverage. Comment out to use each
+# variable's own ERA5 end, i.e. min(aws_end, era5_end).
+end_time = "2025-12-31 23:00:00"
+
+# Optional:
+# output_dir  = "data/era5_points"   # resolved against the CWD (repo root)
+# time_column = "time"

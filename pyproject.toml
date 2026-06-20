@@ -1,0 +1,30 @@
+[project]
+name = "twilight"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.14"
+dependencies = [
+    "cdsapi>=0.7.7",
+    "cfgrib>=0.9.15.1",
+    "httpx>=0.28.1",
+    "matplotlib>=3.10.9",
+    "pandas>=3.0.2",
+    "plotly>=6.7.0",
+    "pyarrow>=24.0.0",
+    "pygrinder>=0.7",
+    "pypots>=1.5",
+    "scipy>=1.17.1",
+    "torch>=2.12.0",
+    "tqdm>=4.67.3",
+    "xarray>=2026.4.0",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.2.0",
+    "nbconvert>=7.17.1",
+    "ruff>=0.15.14",
+]
+
+[tool.ruff.lint]
+select = ["I"]  # isort-equivalent import sorting (apply with `ruff check --fix`)

@@ -1,0 +1,17 @@
+# Example config for derive_era5_point.py.
+#
+# Run:
+#   uv run python data_process/etl_era5/derive_era5_point.py data_process/etl_era5/derive_era5_point.example.toml
+#
+# Reads existing "<input>_<station>.parquet" point caches (from etl_era5_point.py)
+# and writes a derived "<name>_<station>.parquet" in the same schema, which
+# align_era5.py then consumes through its normal cache path.
+
+points_dir  = "data/era5_points"   # inputs read + outputs written here (CWD-relative)
+station     = "LYN_L"
+# time_column = "time"
+
+[[derived]]
+name   = "rh"                          # -> data/era5_points/rh_LYN_L.parquet
+recipe = "relative_humidity_water"     # RH over water from t2m + d2m (both °C)
+inputs = ["t2m", "d2m"]                # order matches the recipe's arguments

@@ -1,0 +1,38 @@
+# Example config for inject_gaps.py.
+#
+# Run:
+#   uv run python data_process/inject_gaps/inject_gaps.py data_process/inject_gaps/inject_gaps.example.toml
+#
+# Masks NaNs into a complete AWS truth in four metric-aligned regimes (see
+# evaluation.metrics: co := all AWS vars NaN at t; long := per-var run > 24h).
+# Convention: LONG regimes use length_h >= 72 so they sit clear of the 24h
+# short/long boundary (nothing is injected in the 24-72h no-man's-land); SHORT
+# regimes use length_h <= 24. Segments are placed at random, non-overlapping
+# (buffered) positions, so single-variable gaps never become co-missing.
+
+truth           = "data_process/align_era5/lyn_l_tprh_aws.csv"
+output_gappy    = "data_process/inject_gaps/lyn_l_tprh_gappy.csv"
+output_segments = "data_process/inject_gaps/lyn_l_tprh_segments.csv"
+# aws_variables = ["t_u", "p_u", "rh_u"]   # default: all non-time columns
+seed     = 0
+buffer_h = 12
+
+[[regime]]                       # long-gap-co-missing (hard case); some > 720h window
+mode     = "co"
+n        = 6
+length_h = [72, 1440]
+
+[[regime]]                       # long-gap-only (single variable)
+mode     = "each"
+n        = 4
+length_h = [72, 336]
+
+[[regime]]                       # co-missing-only (short, all variables)
+mode     = "co"
+n        = 10
+length_h = [3, 24]
+
+[[regime]]                       # random MCAR (short, single variable), per var
+mode     = "each"
+n        = 120
+length_h = [1, 6]

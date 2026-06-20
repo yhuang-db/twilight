@@ -1,0 +1,38 @@
+# Example config for align_era5.py.
+#
+# Run:
+#   uv run python data_process/align_era5/align_era5.py data_process/align_era5/align.example.toml
+#
+# The script:
+#   1. Extracts a PROMICE slice (file, variables, start, end) using
+#      `extract_aws.extract_slice` — same fields as a [[extract]] block in
+#      extract_aws's TOML.
+#   2. Looks up the station/site location from the sibling metadata CSV
+#      (`latitude_last_valid` / `longitude_last_valid`).
+#   3. For each ERA5 variable in `era5_variables`, opens GRIB files in
+#      `era5_dir` matching `<era5_var>*.grib` and samples the nearest grid
+#      cell (no interpolation) over [start, end].
+#   4. Left-joins ERA5 columns onto each row of the PROMICE slice and writes
+#      one CSV next to this TOML.
+#
+# Metadata sources:
+#   "station" -> AWS_stations_metadata.csv keyed on station_id
+#   "site"    -> AWS_sites_metadata.csv    keyed on site_id
+
+promice_site_or_station = "station"
+era5_dir                = "data/era5"
+# era5_points_dir       = "data/era5_points"  # optional; prefer precomputed
+#                                             # <var>_<station>.parquet when present
+
+# ERA5 GRIB shortNames; each is also the filename prefix used to glob
+# `<era5_var>*.grib` under `era5_dir`.
+era5_variables          = ["strd", "ssrd", "t2m", "sp"]
+
+# Same fields as one `[[extract]]` block in extract_aws's TOML.
+[extract]
+file      = "data/promice_l2/KAN_B_hour.csv"
+variables = ["t_u", "dlr", "p_u"]
+start     = "2020-09-17 05:00:00"
+end       = "2024-08-22 13:00:00"
+# time_column = "time"   # optional, default "time"
+# output      = "..."    # optional; default <stem>__<start>__<end>_with_era5.csv
